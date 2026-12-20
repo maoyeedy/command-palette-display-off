@@ -1,0 +1,34 @@
+name: Dependabot auto-merge
+
+# Arms GitHub auto-merge on dependabot PRs. Scope guard: only PRs that touch
+# nothing outside .github/workflows/ are armed -- if the nuget ecosystem is ever
+# re-added to dependabot.yml, package PRs stay manual. Branch protection on the
+# default branch requires build-test, bundle-build and validate-version, so
+# GitHub holds the merge until CI is green, then merges automatically.
+# Pattern follows GitHub docs "Automating Dependabot with GitHub Actions".
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable auto-merge (workflow-file PRs only)
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh pr diff --name-only "$PR_URL" | grep -qv '^\.github/workflows/'; then
+            echo "PR touches files outside .github/workflows/ -- leaving it manual."
+            exit 0
+          fi
+          if [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest == null')" = "true" ]; then
+            gh pr merge --auto --squash "$PR_URL"
+          fi
