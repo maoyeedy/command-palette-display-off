@@ -134,6 +134,7 @@ doctor:
 [script('pwsh', '-NoLogo', '-NoProfile')]
 register:
     $ErrorActionPreference = 'Stop'
+    $oldIds = @(Get-Process DisplayOffExtension -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
     # Uninstall first: a release install blocks -Register (0x80073CFB), and a running dev
     # registration locks bin/ (MSB3021). Removal also stops the extension, so Command Palette can
     # stay open. Dev data (settings) is kept; a release install's settings are not.
@@ -168,12 +169,20 @@ register:
     Copy-Item -Recurse -Force DisplayOffExtension/Assets/* $assets
     Add-AppxPackage -Register $manifest.FullName -ForceUpdateFromAnyVersion
     "Registered $($manifest.FullName)."
-    # A remove/re-register leaves the old provider in CmdPal's list until it reloads, so a
-    # second register can look like two extensions. Let the old extension process exit and
-    # CmdPal's package-catalog events settle first; reloading too early still sees two
-    # entries. This needs Command Palette running and "Enable external command links" on.
+    # Remove-AppxPackage blocks until the old provider process exits, so the only unsettled
+    # event is CmdPal discovering the new registration: its package-catalog event auto-starts
+    # the new provider process (measured ~1s after register). Wait for a new process id
+    # instead of a fixed sleep -- a reload sent before the catalog settles still lists the
+    # old provider next to the new one. Needs Command Palette running and "Enable external
+    # command links" on.
     if (Get-Process Microsoft.CmdPal.UI -ErrorAction SilentlyContinue) {
-        Start-Sleep -Seconds 3
+        $started = $false
+        for ($i = 0; $i -lt 100; $i++) {
+            $new = @(Get-Process DisplayOffExtension -ErrorAction SilentlyContinue | Where-Object { $oldIds -notcontains $_.Id })
+            if ($new.Count) { $started = $true; break }
+            Start-Sleep -Milliseconds 100
+        }
+        if (-not $started) { "No new provider process within 10s; reloading anyway" }
         Start-Process x-cmdpal://reload
         "Sent x-cmdpal://reload; confirm in Command Palette if it asks."
     } else {
