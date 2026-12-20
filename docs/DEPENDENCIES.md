@@ -31,7 +31,7 @@ May be newer than the PowerToys release:
 
 ## Tool versions
 
-- Local .NET tools: `.config/dotnet-tools.json` (csharpier, dotnet-outdated),
+- Local .NET tools: `.config/dotnet-tools.json` (csharpier),
   restored by `dotnet tool restore` (part of `just check`).
 
 ## Version invariants
