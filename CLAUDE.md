@@ -1,11 +1,7 @@
 # Command Palette Display Off
 
-Repo-specific invariants for the Display Off extension. Shared conventions:
-[`../../CLAUDE.md`](../../CLAUDE.md). Shared dev docs: [`../../docs/`](../../docs/).
-Product contract: [`docs/PRODUCT.md`](docs/PRODUCT.md).
-
-CmdPal extension API reference (IExtension, CommandProvider, Page types, Content types):
-[`../../powertoys/src/modules/cmdpal/ExtensionTemplate/TemplateCmdPalExtension/.github/instructions/cmdpal-extension.instructions.md`](../../powertoys/src/modules/cmdpal/ExtensionTemplate/TemplateCmdPalExtension/.github/instructions/cmdpal-extension.instructions.md)
+Repo-specific invariants for the Display Off extension. Shared conventions and upstream
+reference paths: [`../../CLAUDE.md`](../../CLAUDE.md). Product contract: [`docs/PRODUCT.md`](docs/PRODUCT.md).
 
 - Target ROG S3 laptop plus external monitor in Extend mode; never claim RDP or Modern Standby support without separate verification.
 - Request display-off only; never call `SetThreadExecutionState`, `PowerCreateRequest` or `PowerSetRequest`, and never change sleep, power plans, registry, lid actions or another app's requests.
@@ -24,7 +20,7 @@ CmdPal extension API reference (IExtension, CommandProvider, Page types, Content
 - Send exactly one `WM_SYSCOMMAND`/`SC_MONITORPOWER` per invocation via `SendMessageTimeoutW` with `SMTO_ABORTIFHUNG` to the Progman shell window.
 - Keep `AppListEntry="none"` on `uap:VisualElements` so the COM host package never shows as a launchable app above the command in CmdPal search.
 - Never probe or write monitor capabilities over DDC/CI; PowerToys Power Display documents a Windows kernel BSOD risk when probing malformed capability strings (https://learn.microsoft.com/en-us/windows/powertoys/power-display).
-- Read upstream source via `../../powertoys/` sparse checkout, never a repo-local `./upstream/` or `./vendor/` checkout.
+- Read upstream source via the farm's `powertoys/` sparse checkout (see `../../CLAUDE.md` for path), never a repo-local `./upstream/` or `./vendor/` checkout.
 
 ## Awake interop
 
