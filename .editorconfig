@@ -1,0 +1,55 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+tab_width = 4
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Naming symbols
+dotnet_naming_symbols.public_properties.applicable_kinds = property
+dotnet_naming_symbols.public_properties.applicable_accessibilities = public
+dotnet_naming_symbols.public_fields.applicable_kinds = field
+dotnet_naming_symbols.public_fields.applicable_accessibilities = public
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_methods.applicable_kinds = method
+dotnet_naming_symbols.private_methods.applicable_accessibilities = private
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_symbols.local_variables.applicable_kinds = local
+dotnet_naming_symbols.parameters.applicable_kinds = parameter
+
+# Naming styles
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.camel_case.capitalization = camel_case
+dotnet_naming_style.camel_case_underscore.required_prefix = _
+dotnet_naming_style.camel_case_underscore.capitalization = camel_case
+
+# Naming rules (warning: visible in CLI builds, not just the IDE)
+dotnet_naming_rule.public_props_must_be_pascal.symbols = public_properties
+dotnet_naming_rule.public_props_must_be_pascal.style = pascal_case
+dotnet_naming_rule.public_props_must_be_pascal.severity = warning
+dotnet_naming_rule.public_fields_must_be_pascal.symbols = public_fields
+dotnet_naming_rule.public_fields_must_be_pascal.style = pascal_case
+dotnet_naming_rule.public_fields_must_be_pascal.severity = warning
+dotnet_naming_rule.private_fields_must_be_camel.symbols = private_fields
+dotnet_naming_rule.private_fields_must_be_camel.style = camel_case_underscore
+dotnet_naming_rule.private_fields_must_be_camel.severity = warning
+dotnet_naming_rule.private_methods_must_be_pascal.symbols = private_methods
+dotnet_naming_rule.private_methods_must_be_pascal.style = pascal_case
+dotnet_naming_rule.private_methods_must_be_pascal.severity = warning
+dotnet_naming_rule.constants_must_be_pascal.symbols = constants
+dotnet_naming_rule.constants_must_be_pascal.style = pascal_case
+dotnet_naming_rule.constants_must_be_pascal.severity = warning
+dotnet_naming_rule.locals_must_be_camel.symbols = local_variables
+dotnet_naming_rule.locals_must_be_camel.style = camel_case
+dotnet_naming_rule.locals_must_be_camel.severity = warning
+dotnet_naming_rule.parameters_must_be_camel.symbols = parameters
+dotnet_naming_rule.parameters_must_be_camel.style = camel_case
+dotnet_naming_rule.parameters_must_be_camel.severity = warning
+
+# CSharpier owns whitespace and layout
+dotnet_diagnostic.IDE0055.severity = none

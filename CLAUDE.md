@@ -1,13 +1,11 @@
 # Command Palette Display Off
 
-Read `HANDOFF.md` before any work. It is the scope, design and implementation
-contract; this file only records the non-negotiable boundaries.
+Read `docs/PRODUCT.md` (scope, UX contract) and `docs/DEVELOPMENT.md` (dev loop)
+before acting. This file only records the non-negotiable boundaries.
 
-- Scaffold only at handoff. No extension code, build, test or installation has
-  happened yet.
-- Template reference: `E:/Repos/command-palette-unity` (MIT). Read its repo
-  instructions before copying. After copying, this repo's checks must be
-  self-contained.
+Template reference: `E:/Repos/command-palette-unity` (MIT). The COM/MSIX/build
+skeleton derives from it; this repo's checks are self-contained.
+
 - Target: ROG S3, laptop plus external monitor in Extend mode. No RDP or
   Modern Standby claims without separate verification.
 - The command only requests display-off. Never call `SetThreadExecutionState`,
@@ -15,10 +13,29 @@ contract; this file only records the non-negotiable boundaries.
   registry, lid actions or another app's requests.
 - Do not install or copy `tanchekwei.turn-off-monitor`. Do not use Start >
   Sleep as display-off.
-- Never copy PFX files, signing secrets, the Unity Store ID, publisher
-  certificate, gallery metadata or Unity domain code.
+- Never copy PFX files, signing secrets, another product's Store ID, publisher
+  certificate, gallery metadata or domain code. The package identity
+  (`CommandPalette.DisplayOff` / `CN=CommandPaletteDisplayOff-Dev`) is a dev
+  placeholder; release identity is a separate later decision.
 - No `just register`, package install, tag, Store publish or gallery submission
   without explicit user approval for that phase.
 - Conventional Commits, ASCII source and docs, LF line endings. Test changed
   behavior only; mock native I/O and never claim mocked tests prove physical
   display state.
+
+## Invariants
+
+- CLSID `b2c6d032-d05c-4d77-a492-35cc937794e0`: `[Guid]` in
+  `DisplayOffExtension.cs` == both `ClassId` entries in `Package.appxmanifest`.
+- `just versions` passes (csproj and manifest versions agree); `just pins`
+  passes (runtime-shared packages <= the latest PowerToys release).
+- Trim/AOT-safe code, no reflection; keep `sealed partial` where generators
+  need it. Package versions only in `Directory.Packages.props`.
+- Success wording is exactly `Display-off requested`: a request was sent, never
+  a verified hardware state. Failure wording states the actual failure; error 0
+  is never presented as a cause.
+- The starting delay is parsed and clamped to 0-5000 ms (`DelaySettings`);
+  default 500 ms. The delay runs inside the active command invocation, never a
+  fire-and-forget timer; dismissing the palette cancels before the send.
+- Exactly one `WM_SYSCOMMAND` / `SC_MONITORPOWER` send per invocation, via
+  `SendMessageTimeoutW` with `SMTO_ABORTIFHUNG` to the Progman shell window.

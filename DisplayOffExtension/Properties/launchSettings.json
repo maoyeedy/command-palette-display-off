@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "DisplayOffExtension (Package)": {
+      "commandName": "MsixPackage",
+      "doNotLaunchApp": true
+    },
+    "DisplayOffExtension (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

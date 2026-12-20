@@ -1,0 +1,7 @@
+FindWindowW
+SendMessageTimeoutW
+GetForegroundWindow
+IsWindowVisible
+WM_SYSCOMMAND
+SC_MONITORPOWER
+SEND_MESSAGE_TIMEOUT_FLAGS

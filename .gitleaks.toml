@@ -1,0 +1,11 @@
+# gitleaks config for the hooks in .githooks/ (staged scan) and `just check` (working tree).
+# Extends the default rule set; the generated dev signing key is exempt.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated dev signing key (gitignored, never shipped)"
+paths = [
+    '''^DisplayOffExtension/DisplayOffExtension_TemporaryKey\.pfx$''',
+]
