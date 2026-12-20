@@ -33,8 +33,6 @@ May be newer than the PowerToys release:
 
 - Local .NET tools: `.config/dotnet-tools.json` (csharpier, dotnet-outdated),
   restored by `dotnet tool restore` (part of `just check`).
-- Hook tool pins (actionlint, gitleaks): `.githooks/pins.ps1`; `just doctor`
-  compares the installed binaries against the pins.
 
 ## Version invariants
 

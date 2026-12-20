@@ -4,6 +4,9 @@ Repo-specific invariants for the Display Off extension. Shared conventions:
 [`../../CLAUDE.md`](../../CLAUDE.md). Shared dev docs: [`../../docs/`](../../docs/).
 Product contract: [`docs/PRODUCT.md`](docs/PRODUCT.md).
 
+CmdPal extension API reference (IExtension, CommandProvider, Page types, Content types):
+[`../../powertoys/src/modules/cmdpal/ExtensionTemplate/TemplateCmdPalExtension/.github/instructions/cmdpal-extension.instructions.md`](../../powertoys/src/modules/cmdpal/ExtensionTemplate/TemplateCmdPalExtension/.github/instructions/cmdpal-extension.instructions.md)
+
 - Target ROG S3 laptop plus external monitor in Extend mode; never claim RDP or Modern Standby support without separate verification.
 - Request display-off only; never call `SetThreadExecutionState`, `PowerCreateRequest` or `PowerSetRequest`, and never change sleep, power plans, registry, lid actions or another app's requests.
 - Never install or copy `tanchekwei.turn-off-monitor`; never use Start > Sleep as display-off.
