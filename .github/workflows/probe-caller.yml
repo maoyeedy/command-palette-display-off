@@ -1,0 +1,10 @@
+name: Probe caller
+
+on:
+  workflow_dispatch:
+
+jobs:
+  call:
+    uses: maoyeedy/cmdpal/.github/workflows/probe.yml@master
+    with:
+      who: tester
