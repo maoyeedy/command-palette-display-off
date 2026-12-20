@@ -18,4 +18,6 @@ No Store build. Clone, then:
 just register
 ```
 
-See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for the full setup.
+## Development
+
+See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
