@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   release:
-    uses: maoyeedy/cmdpal/.github/workflows/release-msix.yml@master
+    uses: maoyeedy/cmdpal/.github/workflows/release-msix.yml@9357e59cd2c725816b8715dd82902ce50b87e5ef
     with:
       project-path: DisplayOffExtension\DisplayOffExtension.csproj
       package-dir: DisplayOffExtension\BundleArtifacts
