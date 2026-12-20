@@ -5,7 +5,7 @@ The non-negotiable boundaries are also recorded in [CLAUDE.md](../CLAUDE.md).
 
 ## What it does
 
-One top-level command in PowerToys Command Palette (CmdPal): **Turn off displays**.
+One top-level command in PowerToys Command Palette (CmdPal): **Display Off**.
 No subtitle; the title carries the meaning on its own.
 
 - Enter keeps the palette open with an inline status `Turning off displays...`
