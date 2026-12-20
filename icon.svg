@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Own artwork for Command Palette Display Off. Mirror of the geometry in
-       scripts/Generate-Assets.py (package tiles + in-extension icon). Do not
-       replace with Microsoft/PowerToys/CmdPal logo artwork (trademark). -->
-  <rect width="512" height="512" rx="112" fill="#1E293B"/>
-  <rect x="96" y="112" width="320" height="224" rx="24" fill="none" stroke="#E2E8F0" stroke-width="28"/>
-  <circle cx="256" cy="224" r="52" fill="none" stroke="#E2E8F0" stroke-width="24"/>
-  <path d="M256 160 V224" stroke="#E2E8F0" stroke-width="24" stroke-linecap="round"/>
-  <rect x="236" y="336" width="40" height="48" fill="#E2E8F0"/>
-  <rect x="176" y="384" width="160" height="28" rx="14" fill="#E2E8F0"/>
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Own artwork for Command Palette Display Off. Geometric isometric cube mark.
+       Mirror of the geometry rendered by scripts/Generate-Assets.ps1 via resvg.
+       Do not replace with Microsoft/PowerToys/CmdPal logo artwork (trademark). -->
+  <path d="M128 189.928L173.861 163.429L226.712 193.965L128 251L27.9601 193.199L80.8109 162.663L128 189.928Z" fill="black"/>
+  <path d="M236 63.8009V179.401L183.149 148.865V94.3369L137.287 67.8383V6.76625L236 63.8009Z" fill="#4C4C4C"/>
+  <path d="M120.04 67.0721L72.8508 94.3369V147.332L20 177.868V63.8009L120.04 6V67.0721Z" fill="#808080"/>
 </svg>
