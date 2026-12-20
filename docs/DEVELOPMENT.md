@@ -1,6 +1,6 @@
 # Development
 
-Prerequisites, daily loop and project map. Boundaries: [CLAUDE.md](../CLAUDE.md).
+Prerequisites and daily loop. Boundaries: [CLAUDE.md](../CLAUDE.md).
 Product contract: [PRODUCT.md](PRODUCT.md).
 
 ## Prerequisites
@@ -24,30 +24,6 @@ builds the unsigned MSIX bundle. `just docs-check` verifies relative Markdown
 links and anchors (Windows-only dev script). `just register` (approval-gated)
 dev-registers the extension; verified working on the ROG - the command lists
 and runs in CmdPal.
-
-## Project map
-
-- `DisplayOffExtension/` - the extension:
-  - `Program.cs` - COM host entry point (`-RegisterProcessAsComServer`).
-  - `DisplayOffExtension.cs` - `IExtension` implementation; CLSID
-    `b2c6d032-d05c-4d77-a492-35cc937794e0` must match both `ClassId` entries
-    in `Package.appxmanifest`.
-  - `DisplayOffCommandsProvider.cs` - top-level command list and settings page.
-  - `Commands/TurnOffDisplaysCommand.cs` - the single command.
-  - `DisplayOffRequest.cs` - send logic and user-facing wording.
-  - `Native/` - `IDisplayPowerNative` abstraction plus the CsWin32
-    implementation `DisplayPowerNative`.
-  - `Helpers/` - `DelaySettings`, `CancellableDelay`, `Sleeper`,
-    `SettingsManager`, `Resources`.
-  - `Pages/SettingsPage.cs` - extension settings page.
-  - `Package.appxmanifest`, `app.manifest`, `NativeMethods.txt/json`,
-    `Assets/`, `Properties/PublishProfiles/`.
-- `DisplayOffExtension.Tests/` - xUnit tests; all native I/O is mocked.
-- `Directory.Packages.props` - central package versions (the only place they live).
-- `.githooks/`, `.github/workflows/` - pre-commit/pre-push hooks and CI.
-- `scripts/Check-DocLinks.ps1` - the `just docs-check` script.
-- `scripts/Generate-Assets.py` - regenerates `DisplayOffExtension/Assets/` from the repo's own monitor mark (run `uv run --no-project python scripts/Generate-Assets.py`).
-- `icon.svg` - root repo icon for frontends that do file discovery (TUI etc.); OpenCode Desktop disables repo-icon file scanning, so Desktop shows the mark via a machine-local server override (data-URL PATCH on the project row, not committed); same mark as the assets.
 
 ## How the command flow works
 
@@ -77,7 +53,7 @@ and runs in CmdPal.
 
 ## Branding and artwork
 
-- The monitor mark is the repo's own artwork: root `icon.svg` mirrors the geometry in `scripts/Generate-Assets.py`, which renders the package tiles and `Assets/AppIcon.png` (the provider and command icon).
+- The monitor mark is the repo's own artwork: root `icon.svg` mirrors the geometry in `scripts/Generate-Assets.ps1`, which renders the package tiles and `Assets/AppIcon.png` (the provider and command icon).
 - Never commit or ship Microsoft/PowerToys/CmdPal logo artwork; the MIT license covers code, not trademarks.
 - `AppListEntry="none"` in `Package.appxmanifest` keeps the COM host package out of the Start/CmdPal app list so it never ranks above the command in search; re-run `just register` after manifest changes.
 - Read upstream source (PowerToys Awake, Power Display, CmdPal SDK) through one-off temp clones or raw fetches; keep no repo-local `./upstream/` checkout.
