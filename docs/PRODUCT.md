@@ -6,8 +6,8 @@ The non-negotiable boundaries are also recorded in [CLAUDE.md](../CLAUDE.md).
 ## What it does
 
 One top-level command in PowerToys Command Palette (CmdPal): **Turn off displays**.
+No subtitle; the title carries the meaning on its own.
 
-- Subtitle: `Turn off all displays. Windows and apps keep running.`
 - Enter keeps the palette open with an inline status `Turning off displays...`
   while a starting delay runs (default 500 ms; setting `delayMs`, parsed and
   clamped to 0-5000 ms; empty or unparseable values fall back to 500) so the

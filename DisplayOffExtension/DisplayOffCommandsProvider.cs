@@ -21,14 +21,7 @@ public partial class DisplayOffCommandsProvider : CommandProvider
             new DisplayPowerNative(),
             new SystemSleeper()
         );
-        _commands =
-        [
-            new CommandItem(command)
-            {
-                Title = command.Name,
-                Subtitle = "Turn off all displays. Windows and apps keep running.",
-            },
-        ];
+        _commands = [new CommandItem(command) { Title = command.Name }];
     }
 
     public override ICommandItem[] TopLevelCommands()
