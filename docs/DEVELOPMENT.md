@@ -21,7 +21,9 @@ just check   # tool restore + all pre-commit checks
 
 `just trim` is a Release build with full trim/AOT analyzers. `just bundle`
 builds the unsigned MSIX bundle. `just docs-check` verifies relative Markdown
-links and anchors (Windows-only dev script).
+links and anchors (Windows-only dev script). `just register` (approval-gated)
+dev-registers the extension; verified working on the ROG - the command lists
+and runs in CmdPal.
 
 ## Project map
 
@@ -44,6 +46,8 @@ links and anchors (Windows-only dev script).
 - `Directory.Packages.props` - central package versions (the only place they live).
 - `.githooks/`, `.github/workflows/` - pre-commit/pre-push hooks and CI.
 - `scripts/Check-DocLinks.ps1` - the `just docs-check` script.
+- `scripts/Generate-Assets.py` - regenerates `DisplayOffExtension/Assets/` from the repo's own monitor mark (run `uv run --no-project python scripts/Generate-Assets.py`).
+- `icon.svg` - root repo icon for the OpenCode desktop project list (committed route; the icon-assign steward only auto-matches Unity repos); same mark as the assets.
 
 ## How the command flow works
 
@@ -70,6 +74,13 @@ links and anchors (Windows-only dev script).
   [TROUBLESHOOTING.md](TROUBLESHOOTING.md#live-verification)).
 - Mutation-check habit: break the clamp, the cancel guard or the
   missing-shell guard once and confirm a new test fails.
+
+## Branding and artwork
+
+- The monitor mark is the repo's own artwork: root `icon.svg` mirrors the geometry in `scripts/Generate-Assets.py`, which renders the package tiles and `Assets/AppIcon.png` (the provider and command icon).
+- Never commit or ship Microsoft/PowerToys/CmdPal logo artwork; the MIT license covers code, not trademarks.
+- `AppListEntry="none"` in `Package.appxmanifest` keeps the COM host package out of the Start/CmdPal app list so it never ranks above the command in search; re-run `just register` after manifest changes.
+- Read upstream source (PowerToys Awake, Power Display, CmdPal SDK) through one-off temp clones or raw fetches; keep no repo-local `./upstream/` checkout.
 
 ## Conventions
 

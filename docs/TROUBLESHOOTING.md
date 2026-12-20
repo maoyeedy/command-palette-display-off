@@ -35,6 +35,12 @@ means the publisher does not match the manifest; see
 (`WarningsNotAsErrors` in the csproj). `just trim` passes
 `-p:SuppressSdkNoise=false` to surface them.
 
+## Registered appx appears above the command in CmdPal search
+
+Fixed by `AppListEntry="none"` on `uap:VisualElements` in `Package.appxmanifest`
+(the package is a COM host, not a launchable app). Re-run `just register`
+after manifest changes; until then the old registration still shows the app row.
+
 ## Live verification
 
 Partly performed on the ROG (native send path, no registration): two probes
@@ -44,10 +50,11 @@ displays turned off (laptop panel first, then the external monitor) and woke on
 a synthetic 1px cursor nudge. Elevated `powercfg /requests` before and after
 were identical: the send adds no power requests and removes none, and Awake's
 and opencode-desktop's SYSTEM requests survived - the machine and the agent
-session stayed awake throughout.
+session stayed awake throughout. Dev registration (`just register`) has since
+been completed on the ROG: the command lists in CmdPal with the correct title,
+subtitle and icon, and invoking it works.
 
-Still pending; requires explicit approval of a Debug registration
-(`just register`) for the CmdPal-hosted behavior:
+Still pending joint verification in the palette (registration is done):
 
 - The inline `Turning off displays...` status and the starting delay inside
   the active invocation; no fire-and-forget timer is lost.
