@@ -1,29 +1,9 @@
 # Development
 
-Prerequisites and daily loop. Boundaries: [CLAUDE.md](../CLAUDE.md).
-Product contract: [PRODUCT.md](PRODUCT.md).
-
-## Prerequisites
-
-- .NET 11 SDK (target `net11.0-windows10.0.26100`).
-- PowerToys with Command Palette (CmdPal), for live loading.
-- Developer Mode enabled, for debug registration (`just register`).
-- [just](https://just.systems) and PowerShell for the recipes.
-- Run `just doctor` on a fresh clone or new PC to audit the environment.
-
-## Daily loop
-
-```
-just build   # Debug x64 build
-just test    # unit tests
-just check   # tool restore + all pre-commit checks
-```
-
-`just trim` is a Release build with full trim/AOT analyzers. `just bundle`
-builds the unsigned MSIX bundle. `just docs-check` verifies relative Markdown
-links and anchors (Windows-only dev script). `just register` (approval-gated)
-dev-registers the extension; verified working on the ROG - the command lists
-and runs in CmdPal.
+Repo-specific development notes. Shared prerequisites, daily loop, troubleshooting,
+and packaging: [`../../../docs/cmdpal-dev.md`](../../../docs/cmdpal-dev.md).
+Dependency rules: [`../../../docs/dependency-rules.md`](../../../docs/dependency-rules.md).
+Boundaries: [`../CLAUDE.md`](../CLAUDE.md). Product contract: [PRODUCT.md](PRODUCT.md).
 
 ## How the command flow works
 
@@ -56,11 +36,4 @@ and runs in CmdPal.
 - The monitor mark is the repo's own artwork: root `icon.svg` mirrors the geometry in `scripts/Generate-Assets.ps1`, which renders the package tiles and `Assets/AppIcon.png` (the provider and command icon).
 - Never commit or ship Microsoft/PowerToys/CmdPal logo artwork; the MIT license covers code, not trademarks.
 - `AppListEntry="none"` in `Package.appxmanifest` keeps the COM host package out of the Start/CmdPal app list so it never ranks above the command in search; re-run `just register` after manifest changes.
-- Read upstream source (PowerToys Awake, Power Display, CmdPal SDK) through one-off temp clones or raw fetches; keep no repo-local `./upstream/` checkout.
-
-## Conventions
-
-Conventional Commits; ASCII source and docs; LF line endings. Package
-versions only in `Directory.Packages.props` - see
-[DEPENDENCIES.md](DEPENDENCIES.md). Packaging and release identity:
-[PUBLISHING.md](PUBLISHING.md).
+- Read upstream source via `../../../powertoys/` sparse checkout.

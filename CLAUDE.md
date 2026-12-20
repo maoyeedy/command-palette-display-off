@@ -1,16 +1,15 @@
 # Command Palette Display Off
 
-Read `docs/PRODUCT.md` (scope, UX contract) and `docs/DEVELOPMENT.md` (dev loop) before acting; this file records only non-negotiable boundaries.
-
-Template reference: `E:/Repos/command-palette-unity` (MIT); the COM/MSIX/build skeleton derives from it and this repo's checks are self-contained.
+Repo-specific invariants for the Display Off extension. Shared conventions:
+[`../../CLAUDE.md`](../../CLAUDE.md). Shared dev docs: [`../../docs/`](../../docs/).
+Product contract: [`docs/PRODUCT.md`](docs/PRODUCT.md).
 
 - Target ROG S3 laptop plus external monitor in Extend mode; never claim RDP or Modern Standby support without separate verification.
 - Request display-off only; never call `SetThreadExecutionState`, `PowerCreateRequest` or `PowerSetRequest`, and never change sleep, power plans, registry, lid actions or another app's requests.
 - Never install or copy `tanchekwei.turn-off-monitor`; never use Start > Sleep as display-off.
 - Never copy PFX files, signing secrets, another product's Store ID, publisher certificate, gallery metadata or domain code; the package identity (`CommandPalette.DisplayOff` / `CN=CommandPaletteDisplayOff-Dev`) is a dev placeholder and release identity is a separate later decision.
 - Run `just register`, package installs, tags, Store publish and gallery submission only with explicit user approval for that phase.
-- Use Conventional Commits, ASCII source and docs, LF line endings; test changed behavior only, mock native I/O, and never claim mocked tests prove physical display state.
-- Never commit or ship Microsoft/PowerToys/CmdPal logo artwork (trademark; the MIT license covers code only); use the repo's own monitor mark (`icon.svg`, `scripts/Generate-Assets.py`, `DisplayOffExtension/Assets/`).
+- Never commit or ship Microsoft/PowerToys/CmdPal logo artwork (trademark; the MIT license covers code only); use the repo's own monitor mark (`icon.svg`, `scripts/Generate-Assets.ps1`, `DisplayOffExtension/Assets/`).
 
 ## Invariants
 
@@ -22,11 +21,11 @@ Template reference: `E:/Repos/command-palette-unity` (MIT); the COM/MSIX/build s
 - Send exactly one `WM_SYSCOMMAND`/`SC_MONITORPOWER` per invocation via `SendMessageTimeoutW` with `SMTO_ABORTIFHUNG` to the Progman shell window.
 - Keep `AppListEntry="none"` on `uap:VisualElements` so the COM host package never shows as a launchable app above the command in CmdPal search.
 - Never probe or write monitor capabilities over DDC/CI; PowerToys Power Display documents a Windows kernel BSOD risk when probing malformed capability strings (https://learn.microsoft.com/en-us/windows/powertoys/power-display).
-- Read upstream source through one-off temp clones or raw fetches, never a repo-local `./upstream/` checkout.
+- Read upstream source via `../../powertoys/` sparse checkout, never a repo-local `./upstream/` or `./vendor/` checkout.
 
 ## Awake interop
 
-Read before touching anything power-related: https://github.com/microsoft/PowerToys/tree/main/src/modules/awake, `src/modules/awake/Awake/Core/AwakeStateCalculator.cs` (`keepDisplayOn` adds `ES_DISPLAY_REQUIRED`, otherwise only `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`), `src/modules/awake/Awake/Core/Manager.cs` (applies via `SetThreadExecutionState`; reset is plain `ES_CONTINUOUS`), https://learn.microsoft.com/en-us/windows/powertoys/awake (modes 0 passive, 1 indefinite, 2 timed, 3 expirable; Keep screen on; lock-screen behavior).
+Read before touching anything power-related: `../../powertoys/src/modules/awake/` (sparse checkout), `Awake/Core/AwakeStateCalculator.cs` (`keepDisplayOn` adds `ES_DISPLAY_REQUIRED`, otherwise only `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`), `Awake/Core/Manager.cs` (applies via `SetThreadExecutionState`; reset is plain `ES_CONTINUOUS`), https://learn.microsoft.com/en-us/windows/powertoys/awake.
 
 - Awake owns execution states; never call `SetThreadExecutionState`, `PowerCreateRequest` or `PowerSetRequest`, not even to save, restore or clear anything; the only outward action is the single `WM_SYSCOMMAND` send.
 - Target configuration is Awake `keepDisplayOn: false`: Awake holds only `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`, so the machine stays awake while the request turns displays off.
