@@ -1,38 +1,25 @@
-# Display Off for Command Palette
+# Display Off
 
-A [PowerToys Command Palette](https://github.com/microsoft/PowerToys) extension
-that turns off all displays on demand. One top-level command: **Turn off displays**.
+![icon](icon.svg)
 
-Windows and apps keep running; mouse or keyboard input wakes the displays again.
-There is no stateful toggle and no "turn on" action.
+Turn off all displays from [PowerToys Command Palette](https://github.com/microsoft/PowerToys). Windows and apps keep running; move the mouse or press a key to wake them.
 
-## Honest state
+One command: **Turn off displays**. No toggle, no "turn on", no state.
 
-The success toast says `Display-off requested`: a request was sent to the
-Windows shell, never a verified hardware state. Another app holding a
-display-required power request, input activity, RDP or a driver can override
-the request. See [docs/PRODUCT.md](docs/PRODUCT.md) for the full contract,
-including the [wording table](docs/PRODUCT.md#wording-contract).
+## Install
 
-## Quickstart (development)
+No Store build. Clone, then:
 
 ```
-just build   # Debug x64 build
-just test    # unit tests (all native I/O mocked)
-just check   # formatting + pre-commit checks
+just register
 ```
 
-Prerequisites and the daily loop: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Requires [PowerToys](https://learn.microsoft.com/en-us/windows/powertoys/) with Command Palette enabled, the .NET SDK, and Developer Mode. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full setup.
 
-## Documentation
+## Docs
 
-- [docs/PRODUCT.md](docs/PRODUCT.md) - scope and user contract
-- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) - prerequisites, dev loop, project map
-- [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) - package versions and pinning rules
-- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) - common problems
-- [docs/PUBLISHING.md](docs/PUBLISHING.md) - packaging and release identity
-- [PRIVACY.md](PRIVACY.md) - what the extension reads and writes
+- [docs/PRODUCT.md](docs/PRODUCT.md) - what it does and does not do
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) - build, test, project map
+- [PRIVACY.md](PRIVACY.md) - what it reads and writes
 
-License: MIT, see [LICENSE.md](LICENSE.md). The COM/MSIX/build skeleton derives
-from [command-palette-unity](https://github.com/maoyeedy/command-palette-unity)
-(MIT, (c) 2025 Yidi Mao); the notice is preserved in [LICENSE.md](LICENSE.md).
+License: MIT. Skeleton derives from [command-palette-unity](https://github.com/maoyeedy/command-palette-unity) (MIT, (c) 2025 Yidi Mao).
