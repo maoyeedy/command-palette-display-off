@@ -42,7 +42,11 @@ PowerToys pins, builds the x64+arm64 bundle, signs it, verifies the signature,
 uploads the artifact and creates the GitHub Release. A `store-publish` job
 publishes to the Store via the msstore CLI, but only when the repo variable
 `STORE_PUBLISH` is `true`, on tags, behind the `microsoft-store` environment
-(put required reviewers on it to gate each submission).
+(put required reviewers on it to gate each submission). That job is for
+UPDATE submissions only: Microsoft requires the FIRST publication of an app
+to go through the Partner Center web UI (the CLI cannot complete a first
+publication or upload packages to a web-created draft), so `STORE_PUBLISH`
+stays unset until the app is live and updates are approved.
 
 Required repo configuration before the first tag:
 
@@ -54,7 +58,26 @@ Required repo configuration before the first tag:
   Center account / AAD app registration values (account-level, same values as
   the unity repo; GitHub secrets are write-only, so re-enter them here).
 - Variable `STORE_PRODUCT_ID`: set to `9NR0JTCL82BF` (the reserved product ID).
-- Variable `STORE_PUBLISH`: leave unset until the Store submission is approved.
+- Variable `STORE_PUBLISH`: leave unset; the first submission went through
+  the Partner Center web UI (see below) and the CLI store-publish job is
+  only for post-launch updates.
+
+## Store submission record
+
+- 2026-12-20: name DisplayOff reserved (Store ID `9NR0JTCL82BF`); identity
+  written into csproj/manifest (PR #9).
+- 2026-12-21: first submission (submission id 1152921505702778110) filled
+  and submitted via the Partner Center web UI - Store listing, Properties
+  (privacy policy URL = this repo's PRIVACY.md on GitHub), Pricing (Free,
+  worldwide), IARC age ratings (ESRB Everyone / PEGI 3), and the signed
+  0.1.0.0 x64+arm64 bundle uploaded through the Packages page. Submitted for
+  certification; status tracked with `msstore submission status
+  9NR0JTCL82BF` (PreProcessing -> Certification -> Publishing, then live at
+  https://apps.microsoft.com/detail/9NR0JTCL82BF).
+- Post-launch updates (v0.1.1+): msstore CLI or the CI store-publish job
+  (free products only) - no web UI needed. The reusable agent-facing
+  runbook lives in the farm repo at `submissions/README.md`; per-product
+  status at `submissions/display-off/NOTES.md`.
 
 ## Approval gates
 
