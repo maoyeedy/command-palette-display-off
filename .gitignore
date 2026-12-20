@@ -1,0 +1,28 @@
+# User and IDE state
+.vs/
+*.user
+*.suo
+
+# Build output
+[Bb]in/
+[Oo]bj/
+AppPackages/
+artifacts/
+[Tt]est[Rr]esult*/
+
+# Packages and local upstream references
+vendor/
+*.nupkg
+
+# Certificates, keys and local secrets
+*.pfx
+*.p12
+*.pem
+*.snk
+*.key
+.env
+*.local.*
+
+# Local settings
+*.publishsettings
+Package.StoreAssociation.xml
