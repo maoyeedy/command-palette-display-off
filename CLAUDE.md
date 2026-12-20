@@ -1,7 +1,7 @@
 # Command Palette Display Off
 
-Repo-specific invariants for the Display Off extension. Shared conventions and upstream
-reference paths: [`../../CLAUDE.md`](../../CLAUDE.md). Product contract: [`docs/PRODUCT.md`](docs/PRODUCT.md).
+Repo-specific invariants for the Display Off extension. Shared upstream refs:
+[`../../CLAUDE.md`](../../CLAUDE.md). Product contract: [`docs/PRODUCT.md`](docs/PRODUCT.md).
 
 - Target ROG S3 laptop plus external monitor in Extend mode; never claim RDP or Modern Standby support without separate verification.
 - Request display-off only; never call `SetThreadExecutionState`, `PowerCreateRequest` or `PowerSetRequest`, and never change sleep, power plans, registry, lid actions or another app's requests.

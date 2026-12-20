@@ -1,9 +1,7 @@
 # Development
 
-Repo-specific development notes. Shared prerequisites, daily loop, troubleshooting,
-and packaging: [`../../../docs/cmdpal-dev.md`](../../../docs/cmdpal-dev.md).
-Dependency rules: [`../../../docs/dependency-rules.md`](../../../docs/dependency-rules.md).
-Boundaries: [`../CLAUDE.md`](../CLAUDE.md). Product contract: [PRODUCT.md](PRODUCT.md).
+Repo-specific development notes. Boundaries: [`../CLAUDE.md`](../CLAUDE.md).
+Product contract: [PRODUCT.md](PRODUCT.md).
 
 ## How the command flow works
 
