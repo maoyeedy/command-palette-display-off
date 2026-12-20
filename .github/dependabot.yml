@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # Action SHAs only. NuGet packages are bumped farm-wide by scripts/bump-all.ps1,
+  # which enforces the PowerToys release cap -- this config must never propose those.
+  # PRs are merged manually after CI goes green (no automerge: no required-checks
+  # ruleset exists on the default branch). Cooldown matches the upstream
+  # CmdPal-Extensions fork: skip versions published less than 7 days ago.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    cooldown:
+      default-days: 7
