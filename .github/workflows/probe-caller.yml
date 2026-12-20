@@ -1,7 +1,9 @@
 name: Probe caller
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - ci/shared-release-workflow
 
 jobs:
   call:
