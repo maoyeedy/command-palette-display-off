@@ -37,20 +37,28 @@ means the publisher does not match the manifest; see
 
 ## Live verification
 
-Not yet performed; requires explicit approval of a Debug registration.
-After approval, verify on the ROG S3 (Awake mode, `keepDisplayOn: false`,
-OpenCode active):
+Partly performed on the ROG (native send path, no registration): two probes
+invoked the built extension's real `DisplayOffRequest.Send` via reflection on
+the Debug assembly. Both returned `Success` / `Display-off requested`; both
+displays turned off (laptop panel first, then the external monitor) and woke on
+a synthetic 1px cursor nudge. Elevated `powercfg /requests` before and after
+were identical: the send adds no power requests and removes none, and Awake's
+and opencode-desktop's SYSTEM requests survived - the machine and the agent
+session stayed awake throughout.
 
-- The extension survives until the send; no fire-and-forget timer is lost.
-- Closing the palette after the send does not immediately wake the displays.
-- Both displays turn off while Awake, OpenCode and a test download keep running.
-- Mouse and keyboard input wake both displays.
+Still pending; requires explicit approval of a Debug registration
+(`just register`) for the CmdPal-hosted behavior:
+
+- The inline `Turning off displays...` status and the starting delay inside
+  the active invocation; no fire-and-forget timer is lost.
 - Escape cancels a pending delay.
-- A separate display-holding request can override the command; the wording
-  stays honest.
-- Missing Progman, timeout and Win32 failure produce distinct useful text.
-- Elevated `powercfg /requests` still shows Awake's SYSTEM request after our
-  send: the machine stays awake, only the displays turn off.
+- Closing the palette after the send does not immediately wake the displays.
+- Toast wording in CmdPal; exactly one send per invocation (host invoke lock).
+- Both displays turn off while Awake, OpenCode and a test download keep running.
+- Missing Progman, timeout and Win32 failure produce distinct useful text
+  (unit-tested with mocks only so far).
+- A separate display-holding request (for example Firefox playing audio)
+  overrides the command and the wording stays honest (not yet observed live).
 - With Awake Keep screen on (`keepDisplayOn: true`), the displays stay on
   (`ES_DISPLAY_REQUIRED` overrides the request) and the wording stays honest.
 - RDP and Modern Standby remain unclaimed unless separately tested.
