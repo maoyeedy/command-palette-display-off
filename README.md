@@ -1,6 +1,6 @@
-# Display Off
+# DisplayOff
 
-Adds a **Display Off** command to [PowerToys Command Palette](https://github.com/microsoft/PowerToys). Windows and apps keep running; move the mouse or press a key to wake them.
+Adds a **DisplayOff** command to [PowerToys Command Palette](https://github.com/microsoft/PowerToys). Windows and apps keep running; move the mouse or press a key to wake them.
 
 <img src="icon.svg" width="128" />
 

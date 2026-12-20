@@ -138,7 +138,8 @@ register:
     # Uninstall first: a release install blocks -Register (0x80073CFB), and a running dev
     # registration locks bin/ (MSB3021). Removal also stops the extension, so Command Palette can
     # stay open. Dev data (settings) is kept; a release install's settings are not.
-    foreach ($installed in @(Get-AppxPackage CommandPalette.DisplayOff*)) {
+    $packages = @(Get-AppxPackage CommandPalette.DisplayOff* -ErrorAction SilentlyContinue) + @(Get-AppxPackage YidiMao.DisplayOff* -ErrorAction SilentlyContinue)
+    foreach ($installed in $packages) {
         if ($installed.IsDevelopmentMode) {
             $kind = 'dev registration'
             $remove = @{ Package = $installed.PackageFullName; PreserveApplicationData = $true }

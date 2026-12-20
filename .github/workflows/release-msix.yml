@@ -112,9 +112,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path $env:PACKAGE_DIR | Out-Null
 
           # The certificate subject must equal the manifest Publisher
-          # (currently CN=CommandPaletteDisplayOff-Dev; update both together
-          # when the Partner Center identity replaces the dev placeholder).
-          $pfxPath = Join-Path $env:RUNNER_TEMP 'CommandPaletteDisplayOff-Dev.pfx'
+          # (CN=14082027-D5E5-4961-AD08-D8C58587DB71, account-level; the same
+          # cert signs the unity product too).
+          $pfxPath = Join-Path $env:RUNNER_TEMP 'DisplayOff-Store-Signing.pfx'
           [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:MSIX_PFX_BASE64))
           "PFX_PATH=$pfxPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
@@ -124,7 +124,7 @@ jobs:
             [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::Exportable
           )
 
-          $cerPath = Join-Path $env:PACKAGE_DIR 'CommandPaletteDisplayOff-Dev.cer'
+          $cerPath = Join-Path $env:PACKAGE_DIR 'DisplayOff-Store-Signing.cer'
           [IO.File]::WriteAllBytes(
             $cerPath,
             $cert.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert)
@@ -249,8 +249,8 @@ jobs:
         shell: pwsh
 
     env:
-      # Set the repo variable STORE_PRODUCT_ID to the product ID from the
-      # Partner Center name reservation (do not invent one).
+      # Repo variable STORE_PRODUCT_ID is set to 9NR0JTCL82BF (reserved
+      # 2026-12-20; do not invent one).
       STORE_PRODUCT_ID: ${{ vars.STORE_PRODUCT_ID }}
 
     steps:

@@ -11,7 +11,7 @@ public partial class DisplayOffCommandsProvider : CommandProvider
 
     public DisplayOffCommandsProvider()
     {
-        DisplayName = "Display Off";
+        DisplayName = "DisplayOff";
         Icon = Resources.IconDisplayOff;
 
         Settings = new ExtensionSettings(_settingsManager);

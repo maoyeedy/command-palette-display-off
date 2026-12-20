@@ -1,11 +1,11 @@
 # Product
 
-Scope and user contract of the Display Off Command Palette extension.
+Scope and user contract of the DisplayOff Command Palette extension.
 The non-negotiable boundaries are also recorded in [CLAUDE.md](../CLAUDE.md).
 
 ## What it does
 
-One top-level command in PowerToys Command Palette (CmdPal): **Display Off**.
+One top-level command in PowerToys Command Palette (CmdPal): **DisplayOff**.
 No subtitle; the title carries the meaning on its own.
 
 - Enter keeps the palette open with an inline status `Turning off displays...`
