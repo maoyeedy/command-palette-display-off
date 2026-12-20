@@ -3,8 +3,8 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>DisplayOffExtension</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Product>Display Off for Command Palette</Product>
-    <AssemblyTitle>Display Off for Command Palette</AssemblyTitle>
+    <Product>Display Off</Product>
+    <AssemblyTitle>Display Off</AssemblyTitle>
     <WindowsPackageType Condition="'$(BuildingInsideVisualStudio)' != 'true' and '$(GenerateAppxPackageOnBuild)' != 'true'">None</WindowsPackageType>
 
     <TargetFramework>net11.0-windows10.0.26100</TargetFramework>

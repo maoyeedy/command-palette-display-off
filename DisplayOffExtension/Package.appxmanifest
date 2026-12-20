@@ -11,7 +11,7 @@
   <Identity Name="CommandPalette.DisplayOff" Publisher="CN=CommandPaletteDisplayOff-Dev" Version="0.1.0.0" />
 
   <Properties>
-    <DisplayName>Display Off for Command Palette</DisplayName>
+    <DisplayName>Display Off</DisplayName>
     <PublisherDisplayName>Command Palette Display Off</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>

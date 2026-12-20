@@ -1,4 +1,4 @@
-# Command Palette Display Off
+# Display Off
 
 Repo-specific invariants for the Display Off extension. Shared upstream refs:
 [`../../CLAUDE.md`](../../CLAUDE.md). Product contract: [`docs/PRODUCT.md`](docs/PRODUCT.md).
