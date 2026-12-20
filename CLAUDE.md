@@ -20,12 +20,12 @@ reference paths: [`../../CLAUDE.md`](../../CLAUDE.md). Product contract: [`docs/
 - Send exactly one `WM_SYSCOMMAND`/`SC_MONITORPOWER` per invocation via `SendMessageTimeoutW` with `SMTO_ABORTIFHUNG` to the Progman shell window.
 - Keep `AppListEntry="none"` on `uap:VisualElements` so the COM host package never shows as a launchable app above the command in CmdPal search.
 - Never probe or write monitor capabilities over DDC/CI; PowerToys Power Display documents a Windows kernel BSOD risk when probing malformed capability strings (https://learn.microsoft.com/en-us/windows/powertoys/power-display).
-- Read upstream source via the farm's `powertoys/` sparse checkout, never a repo-local `./upstream/` or `./vendor/` checkout.
+- Read upstream source via the farm's `upstreams/powertoys/` sparse checkout, never a repo-local `./upstream/` or `./vendor/` checkout.
 
 ## Awake interop
 
-Read before touching anything power-related: the Awake module in the farm's `powertoys/` sparse
-checkout (`src/modules/awake/`), specifically `Awake/Core/AwakeStateCalculator.cs` (`keepDisplayOn`
+Read before touching anything power-related: the Awake module in the farm's `upstreams/powertoys/`
+sparse checkout (`src/modules/awake/`), specifically `Awake/Core/AwakeStateCalculator.cs` (`keepDisplayOn`
 adds `ES_DISPLAY_REQUIRED`, otherwise only `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`) and
 `Awake/Core/Manager.cs` (applies via `SetThreadExecutionState`; reset is plain `ES_CONTINUOUS`).
 Also: https://learn.microsoft.com/en-us/windows/powertoys/awake.
