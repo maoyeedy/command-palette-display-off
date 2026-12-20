@@ -26,7 +26,7 @@ internal sealed partial class TurnOffDisplaysCommand : InvokableCommand
         _native = native;
         _sleeper = sleeper;
 
-        Name = "Display Off";
+        Name = "DisplayOff";
         Icon = Resources.IconDisplayOff;
     }
 

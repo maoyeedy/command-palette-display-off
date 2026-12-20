@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Own artwork for Display Off. Monitor with slash-off mark.
+  <!-- Own artwork for DisplayOff. Monitor with slash-off mark.
        Mirror of the geometry rendered by scripts/Generate-Assets.ps1 via resvg.
        Do not replace with Microsoft/PowerToys/CmdPal logo artwork (trademark). -->
   <rect width="512" height="512" rx="96" fill="#FAFAFA"/>

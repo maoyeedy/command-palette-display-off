@@ -3,8 +3,8 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>DisplayOffExtension</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Product>Display Off</Product>
-    <AssemblyTitle>Display Off</AssemblyTitle>
+    <Product>DisplayOff</Product>
+    <AssemblyTitle>DisplayOff</AssemblyTitle>
     <WindowsPackageType Condition="'$(BuildingInsideVisualStudio)' != 'true' and '$(GenerateAppxPackageOnBuild)' != 'true'">None</WindowsPackageType>
 
     <TargetFramework>net11.0-windows10.0.26100</TargetFramework>
@@ -20,10 +20,10 @@
     <Version>0.1.0</Version>
     <AssemblyVersion>0.1.0.0</AssemblyVersion>
     <FileVersion>0.1.0.0</FileVersion>
-    <!-- Dev identity only. Replace Name/Publisher with the Partner Center values
-         before any Store submission; never reuse another product's identity. -->
-    <AppxPackageIdentityName>CommandPalette.DisplayOff</AppxPackageIdentityName>
-    <AppxPackagePublisher>CN=CommandPaletteDisplayOff-Dev</AppxPackagePublisher>
+    <!-- Partner Center identity (name reserved 2026-12-20, Store ID 9NR0JTCL82BF).
+         The publisher CN is account-level: the same signing cert signs unity too. -->
+    <AppxPackageIdentityName>YidiMao.DisplayOff</AppxPackageIdentityName>
+    <AppxPackagePublisher>CN=14082027-D5E5-4961-AD08-D8C58587DB71</AppxPackagePublisher>
   </PropertyGroup>
 
   <ItemGroup>

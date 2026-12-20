@@ -8,11 +8,11 @@
     IgnorableNamespaces="uap uap3 rescap"
 >
 
-  <Identity Name="CommandPalette.DisplayOff" Publisher="CN=CommandPaletteDisplayOff-Dev" Version="0.1.0.0" />
+  <Identity Name="YidiMao.DisplayOff" Publisher="CN=14082027-D5E5-4961-AD08-D8C58587DB71" Version="0.1.0.0" />
 
   <Properties>
-    <DisplayName>Display Off</DisplayName>
-    <PublisherDisplayName>Command Palette Display Off</PublisherDisplayName>
+    <DisplayName>DisplayOff</DisplayName>
+    <PublisherDisplayName>Yidi Mao</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -41,7 +41,7 @@
         >
       <uap:VisualElements
                 AppListEntry="none"
-                DisplayName="Display Off"
+                DisplayName="DisplayOff"
                 Description="Turn off all displays from Command Palette. Windows and apps keep running."
                 BackgroundColor="transparent"
                 Square150x150Logo="Assets\Square150x150Logo.png"
@@ -60,11 +60,11 @@
             <com:ExeServer
                             Executable="DisplayOffExtension.exe"
                             Arguments="-RegisterProcessAsComServer"
-                            DisplayName="Display Off"
+                            DisplayName="DisplayOff"
                         >
               <com:Class
                                 Id="b2c6d032-d05c-4d77-a492-35cc937794e0"
-                                DisplayName="Display Off"
+                                DisplayName="DisplayOff"
                             />
             </com:ExeServer>
           </com:ComServer>
@@ -74,7 +74,7 @@
                         Name="com.microsoft.commandpalette"
                         Id="ID"
                         PublicFolder="Public"
-                        DisplayName="Display Off"
+                        DisplayName="DisplayOff"
                         Description="Turn off displays extension for Command Palette"
                     >
             <uap3:Properties>
