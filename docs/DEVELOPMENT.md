@@ -47,7 +47,7 @@ and runs in CmdPal.
 - `.githooks/`, `.github/workflows/` - pre-commit/pre-push hooks and CI.
 - `scripts/Check-DocLinks.ps1` - the `just docs-check` script.
 - `scripts/Generate-Assets.py` - regenerates `DisplayOffExtension/Assets/` from the repo's own monitor mark (run `uv run --no-project python scripts/Generate-Assets.py`).
-- `icon.svg` - root repo icon for the OpenCode desktop project list (committed route; the icon-assign steward only auto-matches Unity repos); same mark as the assets.
+- `icon.svg` - root repo icon for frontends that do file discovery (TUI etc.); OpenCode Desktop disables repo-icon file scanning, so Desktop shows the mark via a machine-local server override (data-URL PATCH on the project row, not committed); same mark as the assets.
 
 ## How the command flow works
 
