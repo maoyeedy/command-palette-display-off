@@ -30,6 +30,29 @@ Debug/dev registration uses a temporary certificate generated at build
 signed with the publisher certificate from Partner Center; the bundle from
 `just bundle` is unsigned (`AppxPackageSigningEnabled=false`).
 
+## Automated release pipeline
+
+`.github/workflows/release-msix.yml` (ported from the unity extension) runs on
+`v*` tags and on manual dispatch (dry run): it validates versions, checks the
+PowerToys pins, builds the x64+arm64 bundle, signs it, verifies the signature,
+uploads the artifact and creates the GitHub Release. A `store-publish` job
+publishes to the Store via the msstore CLI, but only when the repo variable
+`STORE_PUBLISH` is `true`, on tags, behind the `microsoft-store` environment
+(put required reviewers on it to gate each submission).
+
+Required repo configuration before the first tag:
+
+- Secrets `MSIX_PFX_BASE64` + `MSIX_PFX_PASSWORD`: this product's own signing
+  PFX (base64) and its password. The certificate subject must equal the
+  manifest `Publisher`; never copy another product's PFX.
+- Secrets `PARTNER_CENTER_TENANT_ID`, `PARTNER_CENTER_SELLER_ID`,
+  `PARTNER_CENTER_CLIENT_ID`, `PARTNER_CENTER_CLIENT_SECRET`: the Partner
+  Center account / AAD app registration values (account-level, same values as
+  the unity repo; GitHub secrets are write-only, so re-enter them here).
+- Variable `STORE_PRODUCT_ID`: the product ID from the Partner Center name
+  reservation (do not invent one).
+- Variable `STORE_PUBLISH`: leave unset until the Store submission is approved.
+
 ## Approval gates
 
 Tagging, Store submission and gallery submission require explicit user
