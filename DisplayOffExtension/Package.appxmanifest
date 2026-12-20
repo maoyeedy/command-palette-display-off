@@ -40,6 +40,7 @@
             EntryPoint="$targetentrypoint$"
         >
       <uap:VisualElements
+                AppListEntry="none"
                 DisplayName="Display Off"
                 Description="Turn off all displays from Command Palette. Windows and apps keep running."
                 BackgroundColor="transparent"

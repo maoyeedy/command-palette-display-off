@@ -4,6 +4,7 @@ namespace DisplayOffExtension;
 
 public static class Resources
 {
-    // Segoe Fluent "TV" glyph (monitor); used for the provider and the command.
-    public static IconInfo IconDisplayOff => new("\uE7F4");
+    // The repo's own monitor mark (root icon.svg, scripts/Generate-Assets.py);
+    // used for the provider and the command. Never Microsoft logo artwork.
+    public static IconInfo IconDisplayOff => IconHelpers.FromRelativePath("Assets\\AppIcon.png");
 }
