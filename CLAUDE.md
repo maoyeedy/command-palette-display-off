@@ -39,6 +39,10 @@ skeleton derives from it; this repo's checks are self-contained.
   fire-and-forget timer; dismissing the palette cancels before the send.
 - Exactly one `WM_SYSCOMMAND` / `SC_MONITORPOWER` send per invocation, via
   `SendMessageTimeoutW` with `SMTO_ABORTIFHUNG` to the Progman shell window.
+- No DDC/CI: we never probe or write monitor capabilities over DDC/CI.
+  PowerToys Power Display documents a Windows kernel BSOD risk when probing
+  malformed capability strings
+  (https://learn.microsoft.com/en-us/windows/powertoys/power-display).
 
 ## Awake interop
 

@@ -53,6 +53,13 @@ settings directory. See [PRIVACY.md](../PRIVACY.md).
   requests. Another app holding `ES_DISPLAY_REQUIRED`, mouse activity, RDP or
   a driver can override the request.
 - No network, telemetry, elevation or unrelated file access.
+- No DDC/CI: we never probe or write monitor capabilities over DDC/CI.
+  PowerToys Power Display
+  (https://learn.microsoft.com/en-us/windows/powertoys/power-display) controls
+  per-monitor power state over DDC/CI (standby/wake per display, plus a CLI)
+  and documents a Windows kernel BSOD risk when probing malformed capability
+  strings. Its per-monitor DDC standby is a different mechanism that coexists
+  with our shell-wide request; we deliberately stay away from that channel.
 - Awake interop: Awake owns execution states via `SetThreadExecutionState`
   (see `Awake/Core/Manager.cs` and `Awake/Core/AwakeStateCalculator.cs` under
   https://github.com/microsoft/PowerToys/tree/main/src/modules/awake). We never
