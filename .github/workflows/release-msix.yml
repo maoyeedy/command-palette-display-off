@@ -1,0 +1,295 @@
+name: Release MSIX
+
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+  # Dry run: builds, signs and verifies the bundle and uploads the artifact, but publishes nothing.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-sign-release:
+    runs-on: windows-2022
+    timeout-minutes: 45
+
+    defaults:
+      run:
+        shell: pwsh
+
+    env:
+      PROJECT_PATH: DisplayOffExtension\DisplayOffExtension.csproj
+      # Absolute: MSBuild resolves a relative AppxPackageDir against the project folder, not the repo root.
+      PACKAGE_DIR: ${{ github.workspace }}\DisplayOffExtension\BundleArtifacts
+      DOTNET_VERSION: 11.0.x
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/Directory.Build.props', '**/*.csproj', '**/nuget.config') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Dump SDK info
+        run: dotnet --info
+
+      - name: Validate release version
+        run: |
+          [xml]$project = Get-Content -LiteralPath $env:PROJECT_PATH -Raw
+          $versionGroup = @($project.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1)
+          if (-not $versionGroup) {
+            throw "Could not find Version properties in $env:PROJECT_PATH."
+          }
+
+          $projectVersion = [string]$versionGroup.Version
+          $assemblyVersion = [string]$versionGroup.AssemblyVersion
+          $fileVersion = [string]$versionGroup.FileVersion
+
+          # Dry runs (workflow_dispatch) have no tag; check the files against each other only.
+          $tagVersion = if ('${{ github.ref_type }}' -eq 'tag') { "${{ github.ref_name }}" -replace '^v', '' } else { $projectVersion }
+
+          $manifestPath = Join-Path (Split-Path -Parent $env:PROJECT_PATH) 'Package.appxmanifest'
+          [xml]$manifest = Get-Content -LiteralPath $manifestPath -Raw
+          $manifestVersion = [string]$manifest.Package.Identity.Version
+
+          if ($projectVersion -ne $tagVersion) {
+            throw "Tag version '$tagVersion' does not match project Version '$projectVersion'."
+          }
+
+          $expectedFourPartVersion = "$tagVersion.0"
+          if ($assemblyVersion -ne $expectedFourPartVersion) {
+            throw "AssemblyVersion '$assemblyVersion' does not match expected '$expectedFourPartVersion'."
+          }
+
+          if ($fileVersion -ne $expectedFourPartVersion) {
+            throw "FileVersion '$fileVersion' does not match expected '$expectedFourPartVersion'."
+          }
+
+          if ($manifestVersion -ne $expectedFourPartVersion) {
+            throw "Package.appxmanifest Identity Version '$manifestVersion' does not match expected '$expectedFourPartVersion'."
+          }
+
+      # Shipping a runtime-shared package newer than the latest PowerToys release can break the extension for users.
+      - name: Check PowerToys pins
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./.github/scripts/CheckPins.ps1
+          exit $LASTEXITCODE
+
+      - name: Restore signing certificate from secret
+        env:
+          MSIX_PFX_BASE64: ${{ secrets.MSIX_PFX_BASE64 }}
+          MSIX_PFX_PASSWORD: ${{ secrets.MSIX_PFX_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:MSIX_PFX_BASE64)) {
+            throw 'MSIX_PFX_BASE64 secret is missing.'
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:MSIX_PFX_PASSWORD)) {
+            throw 'MSIX_PFX_PASSWORD secret is missing.'
+          }
+
+          New-Item -ItemType Directory -Force -Path $env:PACKAGE_DIR | Out-Null
+
+          # The certificate subject must equal the manifest Publisher
+          # (currently CN=CommandPaletteDisplayOff-Dev; update both together
+          # when the Partner Center identity replaces the dev placeholder).
+          $pfxPath = Join-Path $env:RUNNER_TEMP 'CommandPaletteDisplayOff-Dev.pfx'
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:MSIX_PFX_BASE64))
+          "PFX_PATH=$pfxPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+          $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+            $pfxPath,
+            $env:MSIX_PFX_PASSWORD,
+            [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::Exportable
+          )
+
+          $cerPath = Join-Path $env:PACKAGE_DIR 'CommandPaletteDisplayOff-Dev.cer'
+          [IO.File]::WriteAllBytes(
+            $cerPath,
+            $cert.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert)
+          )
+
+          "CER_PATH=$cerPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Restore NuGet packages
+        run: dotnet restore $env:PROJECT_PATH
+
+      - name: Build MSIX bundle
+        run: |
+          dotnet build $env:PROJECT_PATH `
+            --no-restore `
+            -c Release `
+            -p:Platform=x64 `
+            -p:GenerateAppxPackageOnBuild=true `
+            -p:AppxBundle=Always `
+            -p:AppxBundlePlatforms='x64|arm64' `
+            -p:AppxPackageDir=$env:PACKAGE_DIR\ `
+            -p:AppxPackageSigningEnabled=false `
+            -p:SuppressSdkNoise=false
+
+      - name: Find MSIX bundle
+        id: bundle
+        run: |
+          $bundle = Get-ChildItem -Path $env:PACKAGE_DIR -Recurse -Filter *.msixbundle |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+
+          if (-not $bundle) {
+            throw "No .msixbundle found under $env:PACKAGE_DIR"
+          }
+
+          "path=$($bundle.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "name=$($bundle.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Locate SignTool
+        run: |
+          $kitsRoot = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots' -Name KitsRoot10 -ErrorAction Stop
+          $sdkBinRoot = Join-Path $kitsRoot.KitsRoot10 'bin'
+          $signtool = Get-ChildItem -Path $sdkBinRoot -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\x64\\signtool\.exe$' } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+
+          if (-not $signtool) {
+            throw "signtool.exe not found under $sdkBinRoot. Install the Windows SDK."
+          }
+
+          "SIGNTOOL=$($signtool.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Sign MSIX bundle
+        env:
+          MSIX_PFX_PASSWORD: ${{ secrets.MSIX_PFX_PASSWORD }}
+        run: |
+          & $env:SIGNTOOL sign `
+            /fd SHA256 `
+            /f $env:PFX_PATH `
+            /p $env:MSIX_PFX_PASSWORD `
+            /tr http://timestamp.digicert.com `
+            /td SHA256 `
+            ${{ steps.bundle.outputs.path }}
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool signing failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Verify MSIX bundle
+        run: |
+          # The signing cert is self-signed, so a clean runner only accepts it once trusted.
+          Import-Certificate -FilePath $env:CER_PATH -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+
+          & $env:SIGNTOOL verify /pa /v ${{ steps.bundle.outputs.path }}
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "SignTool verification failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: signed-msix
+          path: |
+            ${{ steps.bundle.outputs.path }}
+            ${{ env.CER_PATH }}
+          if-no-files-found: error
+
+      - name: Create or update GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $prev = git describe --tags --abbrev=0 "$tag^" 2>$null
+          $notes = if ($prev) {
+            $log = git log "$prev..$tag" --oneline --no-decorate
+            "Changes since ${prev}:`n$log"
+          } else {
+            "Automated MSIX release for $tag"
+          }
+
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title $tag --notes $notes
+          }
+
+          gh release upload $tag ${{ steps.bundle.outputs.path }} $env:CER_PATH --clobber
+
+  store-publish:
+    # Opt-in: set repo variable STORE_PUBLISH=true after adding the Partner Center secrets
+    # and the STORE_PRODUCT_ID variable. Put required reviewers on the "microsoft-store"
+    # environment to gate each submission.
+    if: github.ref_type == 'tag' && vars.STORE_PUBLISH == 'true'
+    needs: build-sign-release
+    runs-on: windows-latest
+    timeout-minutes: 30
+    environment: microsoft-store
+
+    defaults:
+      run:
+        shell: pwsh
+
+    env:
+      # Set the repo variable STORE_PRODUCT_ID to the product ID from the
+      # Partner Center name reservation (do not invent one).
+      STORE_PRODUCT_ID: ${{ vars.STORE_PRODUCT_ID }}
+
+    steps:
+      - name: Download signed bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: signed-msix
+          path: bundle
+
+      - name: Find MSIX bundle
+        id: bundle
+        run: |
+          $bundle = Get-ChildItem -Path bundle -Recurse -Filter *.msixbundle | Select-Object -First 1
+          if (-not $bundle) {
+            throw 'No .msixbundle in the signed-msix artifact.'
+          }
+          "path=$($bundle.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Setup Microsoft Store CLI
+        uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+
+      - name: Configure Store credentials
+        env:
+          TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          SELLER_ID: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+        run: |
+          msstore reconfigure `
+            --tenantId $env:TENANT_ID `
+            --sellerId $env:SELLER_ID `
+            --clientId $env:CLIENT_ID `
+            --clientSecret $env:CLIENT_SECRET
+          if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed ($LASTEXITCODE)" }
+
+      - name: Publish to Microsoft Store
+        run: |
+          msstore publish '${{ steps.bundle.outputs.path }}' -id $env:STORE_PRODUCT_ID
+          if ($LASTEXITCODE -ne 0) { throw "msstore publish failed ($LASTEXITCODE)" }
+
+      - name: Wait for certification
+        run: msstore submission poll $env:STORE_PRODUCT_ID
