@@ -36,7 +36,11 @@ signed with the publisher certificate from Partner Center; the bundle from
 
 ## Automated release pipeline
 
-`.github/workflows/release-msix.yml` (ported from the unity extension) runs on
+`.github/workflows/release-msix.yml` is a thin caller for the shared
+reusable workflow in the public `maoyeedy/cmdpal-workflows` repo
+(`.github/workflows/release-msix.yml@main`; public callers cannot call
+workflows in private repos, hence the dedicated public repo; per-product
+values are caller inputs). It runs on
 `v*` tags and on manual dispatch (dry run): it validates versions, checks the
 PowerToys pins, builds the x64+arm64 bundle, signs it, verifies the signature,
 uploads the artifact and creates the GitHub Release. A `store-publish` job
