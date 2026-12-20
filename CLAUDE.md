@@ -39,3 +39,30 @@ skeleton derives from it; this repo's checks are self-contained.
   fire-and-forget timer; dismissing the palette cancels before the send.
 - Exactly one `WM_SYSCOMMAND` / `SC_MONITORPOWER` send per invocation, via
   `SendMessageTimeoutW` with `SMTO_ABORTIFHUNG` to the Progman shell window.
+
+## Awake interop
+
+References (read before touching anything power-related):
+
+- https://github.com/microsoft/PowerToys/tree/main/src/modules/awake
+- `src/modules/awake/Awake/Core/AwakeStateCalculator.cs` - computes the execution
+  state: `keepDisplayOn` adds `ES_DISPLAY_REQUIRED`; otherwise only
+  `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`.
+- `src/modules/awake/Awake/Core/Manager.cs` - applies it via
+  `SetThreadExecutionState` (`SetAwakeState`); reset is a plain `ES_CONTINUOUS`.
+- https://learn.microsoft.com/en-us/windows/powertoys/awake - modes (0 passive,
+  1 indefinite, 2 timed, 3 expirable), Keep screen on, lock-screen behavior.
+
+Rules:
+
+- Awake owns execution states. We never call `SetThreadExecutionState`,
+  `PowerCreateRequest` or `PowerSetRequest` - not even to save, restore or
+  clear anything. Our only outward action is the single `WM_SYSCOMMAND` send.
+- Target configuration is Awake `keepDisplayOn: false`: Awake holds only
+  `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`, so the machine stays awake (downloads
+  keep running) while our request turns the displays off.
+- With Keep screen on (`keepDisplayOn: true`), Awake's `ES_DISPLAY_REQUIRED`
+  overrides our request; displays stay on and the wording stays honest
+  (`Display-off requested` claims a sent request, not hardware state).
+- Live verification must confirm via elevated `powercfg /requests` that Awake's
+  SYSTEM request is still held after our send.

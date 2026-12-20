@@ -53,6 +53,15 @@ settings directory. See [PRIVACY.md](../PRIVACY.md).
   requests. Another app holding `ES_DISPLAY_REQUIRED`, mouse activity, RDP or
   a driver can override the request.
 - No network, telemetry, elevation or unrelated file access.
+- Awake interop: Awake owns execution states via `SetThreadExecutionState`
+  (see `Awake/Core/Manager.cs` and `Awake/Core/AwakeStateCalculator.cs` under
+  https://github.com/microsoft/PowerToys/tree/main/src/modules/awake). We never
+  call it, not even to save or restore state. With Awake `keepDisplayOn: false`
+  it holds only `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`, so the machine stays awake
+  while our request turns the displays off. With Keep screen on, Awake's
+  `ES_DISPLAY_REQUIRED` overrides our request and the displays stay on; the
+  wording stays honest either way. Mode and Keep screen on reference:
+  https://learn.microsoft.com/en-us/windows/powertoys/awake.
 - Target: ROG S3 laptop plus external monitor in Extend mode. RDP and Modern
   Standby are not claimed without separate verification.
 

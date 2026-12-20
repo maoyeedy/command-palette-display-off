@@ -49,6 +49,10 @@ OpenCode active):
 - A separate display-holding request can override the command; the wording
   stays honest.
 - Missing Progman, timeout and Win32 failure produce distinct useful text.
+- Elevated `powercfg /requests` still shows Awake's SYSTEM request after our
+  send: the machine stays awake, only the displays turn off.
+- With Awake Keep screen on (`keepDisplayOn: true`), the displays stay on
+  (`ES_DISPLAY_REQUIRED` overrides the request) and the wording stays honest.
 - RDP and Modern Standby remain unclaimed unless separately tested.
 
 ## Related
