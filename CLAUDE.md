@@ -20,11 +20,15 @@ reference paths: [`../../CLAUDE.md`](../../CLAUDE.md). Product contract: [`docs/
 - Send exactly one `WM_SYSCOMMAND`/`SC_MONITORPOWER` per invocation via `SendMessageTimeoutW` with `SMTO_ABORTIFHUNG` to the Progman shell window.
 - Keep `AppListEntry="none"` on `uap:VisualElements` so the COM host package never shows as a launchable app above the command in CmdPal search.
 - Never probe or write monitor capabilities over DDC/CI; PowerToys Power Display documents a Windows kernel BSOD risk when probing malformed capability strings (https://learn.microsoft.com/en-us/windows/powertoys/power-display).
-- Read upstream source via the farm's `powertoys/` sparse checkout (see `../../CLAUDE.md` for path), never a repo-local `./upstream/` or `./vendor/` checkout.
+- Read upstream source via the farm's `powertoys/` sparse checkout, never a repo-local `./upstream/` or `./vendor/` checkout.
 
 ## Awake interop
 
-Read before touching anything power-related: `../../powertoys/src/modules/awake/` (sparse checkout), `Awake/Core/AwakeStateCalculator.cs` (`keepDisplayOn` adds `ES_DISPLAY_REQUIRED`, otherwise only `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`), `Awake/Core/Manager.cs` (applies via `SetThreadExecutionState`; reset is plain `ES_CONTINUOUS`), https://learn.microsoft.com/en-us/windows/powertoys/awake.
+Read before touching anything power-related: the Awake module in the farm's `powertoys/` sparse
+checkout (`src/modules/awake/`), specifically `Awake/Core/AwakeStateCalculator.cs` (`keepDisplayOn`
+adds `ES_DISPLAY_REQUIRED`, otherwise only `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`) and
+`Awake/Core/Manager.cs` (applies via `SetThreadExecutionState`; reset is plain `ES_CONTINUOUS`).
+Also: https://learn.microsoft.com/en-us/windows/powertoys/awake.
 
 - Awake owns execution states; never call `SetThreadExecutionState`, `PowerCreateRequest` or `PowerSetRequest`, not even to save, restore or clear anything; the only outward action is the single `WM_SYSCOMMAND` send.
 - Target configuration is Awake `keepDisplayOn: false`: Awake holds only `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`, so the machine stays awake while the request turns displays off.
