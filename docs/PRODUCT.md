@@ -69,8 +69,12 @@ settings directory. See [PRIVACY.md](../PRIVACY.md).
   `ES_DISPLAY_REQUIRED` overrides our request and the displays stay on; the
   wording stays honest either way. Mode and Keep screen on reference:
   https://learn.microsoft.com/en-us/windows/powertoys/awake.
-- Target: ROG S3 laptop plus external monitor in Extend mode. RDP and Modern
-  Standby are not claimed without separate verification.
+- Target: any Windows laptop/desktop in an interactive session, single or
+  multi-monitor, Extend or duplicate. Verified live on an ROG S3 laptop plus
+  external monitor in Extend mode; the send is OS-level and shell-wide (not
+  driver- or vendor-specific), so it is expected to work on other setups, but
+  only the ROG configuration is verified. RDP and Modern Standby are not
+  claimed without separate verification.
 
 ## Related
 

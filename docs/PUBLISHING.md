@@ -86,8 +86,9 @@ Required repo configuration before the first tag:
 ## Approval gates
 
 Tagging, Store submission and gallery submission require explicit user
-approval for that phase. `just register`, package installs and live
-display-off verification also require approval. See
+approval for that phase. Package installs and live display-off
+verification also require approval. `just register` is routine after
+code changes so CmdPal picks up the latest build. See
 [TROUBLESHOOTING.md](TROUBLESHOOTING.md#live-verification) for the pending
 live-verification checklist and [PRODUCT.md](PRODUCT.md) for the product
 contract.
