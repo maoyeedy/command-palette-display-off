@@ -3,8 +3,8 @@
 ## Extension not visible in Command Palette
 
 - The extension must be registered for the current user: `just register`
-  (Debug build + `Add-AppxPackage -Register` + CmdPal reload). This recipe
-  requires explicit approval; never run it unasked.
+  (Debug build + `Add-AppxPackage -Register` + CmdPal reload). Run it
+  after code changes so CmdPal picks up the latest build.
 - Command Palette must be running with "Enable external command links" on;
   `just register` sends `x-cmdpal://reload` when it is running.
 - After a remove/re-register, the old provider can linger in CmdPal's list

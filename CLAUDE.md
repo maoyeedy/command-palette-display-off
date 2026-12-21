@@ -3,11 +3,11 @@
 Repo-specific invariants for the DisplayOff extension. Shared upstream refs:
 [`../../CLAUDE.md`](../../CLAUDE.md). Product contract: [`docs/PRODUCT.md`](docs/PRODUCT.md).
 
-- Target ROG S3 laptop plus external monitor in Extend mode; never claim RDP or Modern Standby support without separate verification.
+- Target: any Windows laptop/desktop in an interactive session (single or multi-monitor, Extend or duplicate); verified live on an ROG S3 laptop plus external monitor in Extend mode. The send is OS-level shell-wide, not driver- or vendor-specific; never claim RDP or Modern Standby support without separate verification.
 - Request display-off only; never call `SetThreadExecutionState`, `PowerCreateRequest` or `PowerSetRequest`, and never change sleep, power plans, registry, lid actions or another app's requests.
 - Never install or copy `tanchekwei.turn-off-monitor`; never use Start > Sleep as display-off.
 - Never copy PFX files, signing secrets, another account's Store ID, publisher certificate, gallery metadata or domain code; the package identity (`YidiMao.DisplayOff` / `CN=14082027-D5E5-4961-AD08-D8C58587DB71`, Store ID `9NR0JTCL82BF`) is the real Partner Center one, and its account-level publisher CN is shared with the unity product by design.
-- Run `just register`, package installs, tags, Store publish and gallery submission only with explicit user approval for that phase.
+- Run package installs, tags, Store publish and gallery submission only with explicit user approval for that phase. Run `just register` after code changes so CmdPal picks up the latest build.
 - Never commit or ship Microsoft/PowerToys/CmdPal logo artwork (trademark; the MIT license covers code only); use the repo's own monitor mark (`icon.svg`, `scripts/Generate-Assets.ps1`, `DisplayOffExtension/Assets/`).
 
 ## Invariants
