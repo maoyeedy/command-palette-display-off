@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: [master]
   pull_request:
     branches: [master]
 
@@ -11,7 +9,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Only supersede PR runs; pushes to main each keep their own result.
+  # Supersede older runs of the same PR; the gate runs on pull requests only.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
