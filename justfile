@@ -42,16 +42,9 @@ check:
 
 # csproj Version/AssemblyVersion/FileVersion and manifest Identity Version must agree (X.Y.Z / X.Y.Z.0)
 [group('check')]
-[script('pwsh', '-NoLogo', '-NoProfile')]
 versions:
-    $ErrorActionPreference = 'Stop'
-    $p = ([xml](Get-Content DisplayOffExtension/DisplayOffExtension.csproj)).Project.PropertyGroup
-    $v = @($p.Version | Where-Object { $_ })[0]
-    $a = @($p.AssemblyVersion | Where-Object { $_ })[0]
-    $f = @($p.FileVersion | Where-Object { $_ })[0]
-    $m = ([xml](Get-Content DisplayOffExtension/Package.appxmanifest)).Package.Identity.Version
-    "csproj Version=$v AssemblyVersion=$a FileVersion=$f; manifest Identity Version=$m"
-    if ($a -ne "$v.0" -or $f -ne "$v.0" -or $m -ne "$v.0") { "MISMATCH: expected $v.0 for all three"; exit 1 }
+    pwsh -NoLogo -NoProfile -File ./scripts/versions.ps1
+    exit $LASTEXITCODE
 
 # Runtime-shared packages must not exceed the latest PowerToys release (build-only SDK.BuildTools/CsWin32 may)
 [group('check')]
@@ -59,133 +52,21 @@ pins:
     ./.github/scripts/CheckPins.ps1
     exit $LASTEXITCODE
 
-# List local branches not merged to main; flag local-only ones (no remote, no PR) as at-risk
-[group('check')]
-[script('pwsh', '-NoLogo', '-NoProfile')]
-branches:
-    $ErrorActionPreference = 'Stop'
-    git fetch --prune origin 2>$null
-    $stale = @()
-    foreach ($branch in @(git for-each-ref --format='%(refname:short)' refs/heads | Where-Object { $_ -ne 'main' })) {
-        $unmerged = @(git log --oneline origin/main.."$branch" 2>$null).Count
-        if ($unmerged -eq 0) { continue }
-        $hasRemote = [bool](git ls-remote --heads origin "$branch" 2>$null)
-        $hasPR = [bool](gh pr list --head "$branch" --state open --json number 2>$null | ConvertFrom-Json | Where-Object { $_ })
-        $risk = if (-not $hasRemote -and -not $hasPR) { 'AT RISK (local-only)' } elseif (-not $hasPR) { 'no open PR' } else { 'PR open' }
-        $stale += [pscustomobject]@{ Branch = $branch; Commits = $unmerged; Remote = $hasRemote; Risk = $risk }
-    }
-    if ($stale.Count -eq 0) { 'ok: no unmerged local branches'; exit 0 }
-    $stale | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
-    $atRisk = @($stale | Where-Object { $_.Risk -like 'AT RISK*' }).Count
-    if ($atRisk -gt 0) { "FAIL: $atRisk local-only branch(es) at risk of being lost; push or delete them"; exit 1 }
-    "ok: $($stale.Count) unmerged branch(es), all pushed"
-
-# Post-merge cleanup: switch to main, pull, delete local+remote branches with merged PRs
+# Post-merge cleanup: switch to master, pull, delete local+remote branches with merged PRs
 [group('setup')]
-[script('pwsh', '-NoLogo', '-NoProfile')]
 sync:
-    $ErrorActionPreference = 'Stop'
-    $current = (git branch --show-current).Trim()
-    if ($current -ne 'main') { git checkout main 2>$null; "switched: $current -> main" }
-    git pull --ff-only origin main 2>&1 | Where-Object { $_ -notmatch 'Already up to date' } | ForEach-Object { "pulled: $_" }
-    git fetch --prune origin 2>$null
-    $deleted = 0
-    foreach ($branch in @(git for-each-ref --format='%(refname:short)' refs/heads | Where-Object { $_ -ne 'main' })) {
-        $prState = gh pr list --head "$branch" --state all --json state --jq '.[0].state' 2>$null
-        $hasOpenPR = $prState -eq 'OPEN'
-        $hasRemote = [bool](git ls-remote --heads origin "$branch" 2>$null)
-        if ($prState -eq 'MERGED') {
-            if ($hasRemote) { git push origin --delete "$branch" 2>$null; "deleted remote: $branch (PR merged)" }
-            git branch -D "$branch" 2>$null
-            "deleted local: $branch"
-            $deleted++
-        } elseif (-not $hasRemote -and -not $hasOpenPR) {
-            git branch -D "$branch" 2>$null
-            "deleted local: $branch (remote gone, no PR)"
-            $deleted++
-        }
-    }
-    if ($deleted -eq 0) { 'ok: no stale local branches' } else { "ok: cleaned $deleted branch(es)" }
+    pwsh -NoLogo -NoProfile -File ./scripts/sync.ps1
+    exit $LASTEXITCODE
 
 # Fresh clone / new PC: audit SDKs, tools and host setup
 [group('setup')]
-[script('pwsh', '-NoLogo', '-NoProfile')]
 doctor:
-    $missing = 0
-    function Check($name, $ok, $fix, [switch]$Optional) {
-        if ($ok) { "OK       $name" }
-        elseif ($Optional) { "OPTIONAL $name -> $fix" }
-        else { "MISSING  $name -> $fix"; $script:missing++ }
-    }
-    function Has($cmd) { [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
-    Check '.NET SDK 11 or newer' ((Has dotnet) -and (dotnet --list-sdks | Where-Object { [int]($_ -split '[.]')[0] -ge 11 })) 'winget install Microsoft.DotNet.SDK.11'
-    Check 'dotnet local tools' ((Has dotnet) -and ((dotnet tool restore *> $null) -or $LASTEXITCODE -eq 0)) 'dotnet tool restore'
-    $dev = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -ErrorAction SilentlyContinue).AllowDevelopmentWithoutDevLicense
-    Check 'Developer Mode (debug register)' ($dev -eq 1) 'Settings > System > For developers > Developer Mode'
-    Check 'PowerToys' ((Test-Path "$env:LOCALAPPDATA\PowerToys\PowerToys.exe") -or (Test-Path "$env:ProgramFiles\PowerToys\PowerToys.exe")) 'winget install Microsoft.PowerToys'
-    Check 'gh (just pins, releases)' (Has gh) 'winget install GitHub.cli' -Optional
-    Check 'winapp (dev registration, UI inspect)' (Has winapp) 'winget install Microsoft.WinAppCli' -Optional
-    Check 'msstore (Store submissions)' (Has msstore) 'winget install "Microsoft Store Developer CLI"' -Optional
-    if ($missing) { "$missing required item(s) missing"; exit 1 }
+    pwsh -NoLogo -NoProfile -File ./scripts/doctor.ps1
+    exit $LASTEXITCODE
 
 # Debug build + dev registration into Command Palette, then reload its extensions.
 # Requires explicit approval before running (see CLAUDE.md); never run during scaffolding.
 [group('deploy')]
-[script('pwsh', '-NoLogo', '-NoProfile')]
 register:
-    $ErrorActionPreference = 'Stop'
-    $oldIds = @(Get-Process DisplayOffExtension -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
-    # Uninstall first: a release install blocks -Register (0x80073CFB), and a running dev
-    # registration locks bin/ (MSB3021). Removal also stops the extension, so Command Palette can
-    # stay open. Dev data (settings) is kept; a release install's settings are not.
-    $packages = @(Get-AppxPackage CommandPalette.DisplayOff* -ErrorAction SilentlyContinue) + @(Get-AppxPackage YidiMao.DisplayOff* -ErrorAction SilentlyContinue)
-    foreach ($installed in $packages) {
-        if ($installed.IsDevelopmentMode) {
-            $kind = 'dev registration'
-            $remove = @{ Package = $installed.PackageFullName; PreserveApplicationData = $true }
-        } else {
-            $kind = 'release package'
-            $remove = @{ Package = $installed.PackageFullName }
-        }
-        "Removing $kind $($installed.Version)"
-        try {
-            Remove-AppxPackage @remove
-            "Removed $kind $($installed.Version)"
-        } catch {
-            # A concurrent register/uninstall can make the package disappear between
-            # Get-AppxPackage and Remove-AppxPackage (0x80073CF1). That is fine; any
-            # other removal failure still stops the recipe.
-            if ($_.Exception.Message -match '0x80073CF1|Package was not found') {
-                "$kind $($installed.Version) is already gone; continuing"
-            } else {
-                throw
-            }
-        }
-    }
-    dotnet build DisplayOffExtension/DisplayOffExtension.csproj -c Debug -p:Platform=x64 -p:WindowsPackageType=MSIX
-    if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    $manifest = Get-ChildItem DisplayOffExtension/bin/x64/Debug -Recurse -Filter AppxManifest.xml | Where-Object { $_.Directory.Name -eq 'win-x64' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if (-not $manifest) { 'No AppxManifest.xml under DisplayOffExtension/bin/x64/Debug/*/win-x64'; exit 1 }
-    $assets = New-Item -ItemType Directory -Force (Join-Path $manifest.DirectoryName 'Assets')
-    Copy-Item -Recurse -Force DisplayOffExtension/Assets/* $assets
-    Add-AppxPackage -Register $manifest.FullName -ForceUpdateFromAnyVersion
-    "Registered $($manifest.FullName)."
-    # Remove-AppxPackage blocks until the old provider process exits, so the only unsettled
-    # event is CmdPal discovering the new registration: its package-catalog event auto-starts
-    # the new provider process (measured ~1s after register). Wait for a new process id
-    # instead of a fixed sleep -- a reload sent before the catalog settles still lists the
-    # old provider next to the new one. Needs Command Palette running and "Enable external
-    # command links" on.
-    if (Get-Process Microsoft.CmdPal.UI -ErrorAction SilentlyContinue) {
-        $started = $false
-        for ($i = 0; $i -lt 100; $i++) {
-            $new = @(Get-Process DisplayOffExtension -ErrorAction SilentlyContinue | Where-Object { $oldIds -notcontains $_.Id })
-            if ($new.Count) { $started = $true; break }
-            Start-Sleep -Milliseconds 100
-        }
-        if (-not $started) { "No new provider process within 10s; reloading anyway" }
-        Start-Process x-cmdpal://reload
-        "Sent x-cmdpal://reload; confirm in Command Palette if it asks."
-    } else {
-        "Command Palette is not running; start it to load the extension."
-    }
+    pwsh -NoLogo -NoProfile -File ./scripts/register.ps1
+    exit $LASTEXITCODE
