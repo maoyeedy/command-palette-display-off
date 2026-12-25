@@ -41,6 +41,26 @@ Fixed by `AppListEntry="none"` on `uap:VisualElements` in `Package.appxmanifest`
 (the package is a COM host, not a launchable app). Re-run `just register`
 after manifest changes; until then the old registration still shows the app row.
 
+## Displays never turn off while Awake is on
+
+Expected when Awake "Keep screen on" is enabled: Awake then also holds
+`ES_DISPLAY_REQUIRED`, which overrides both the display timeout and our
+request. Check PowerToys > Settings > Awake > Keep screen on and the tray
+toggle. To see what Windows sees, run `powercfg /requests` from an elevated
+prompt: `DISPLAY:` should list no requests, while `SYSTEM:` may list
+`PowerToys.Awake.exe` plus driver requests such as an active audio stream.
+
+Two caveats seen live:
+
+- Awake launched from the command line defaults `--display-on` to true
+  regardless of the settings file (PowerToys issue #41738). Launch it through
+  PowerToys (`--use-pt-config`) or pass the display-off flag so
+  `keepDisplayOn: false` applies.
+- The PC sleeping is the opposite failure: it means Awake is off or exited.
+  Its SYSTEM request only exists while Awake is active. The normal sleep
+  timeout can stay enabled - Awake overrides it while running, so there is
+  no need to set sleep to never.
+
 ## Live verification
 
 Partly performed on the ROG (native send path, no registration): two probes

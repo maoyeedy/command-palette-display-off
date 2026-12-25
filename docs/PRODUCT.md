@@ -67,7 +67,10 @@ settings directory. See [PRIVACY.md](../PRIVACY.md).
   it holds only `ES_SYSTEM_REQUIRED | ES_CONTINUOUS`, so the machine stays awake
   while our request turns the displays off. With Keep screen on, Awake's
   `ES_DISPLAY_REQUIRED` overrides our request and the displays stay on; the
-  wording stays honest either way. Mode and Keep screen on reference:
+  wording stays honest either way. Awake holds these requests only while it
+  is enabled, so the normal sleep timeout stays in place and is overridden
+  while Awake is active; setting sleep to never is unnecessary. Mode and
+  Keep screen on reference:
   https://learn.microsoft.com/en-us/windows/powertoys/awake.
 - Target: any Windows laptop/desktop in an interactive session, single or
   multi-monitor, Extend or duplicate. Verified live on an ROG S3 laptop plus
