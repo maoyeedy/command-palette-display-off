@@ -34,4 +34,4 @@ Product contract: [PRODUCT.md](PRODUCT.md).
 - The monitor mark is the repo's own artwork: root `icon.svg` mirrors the geometry in `scripts/Generate-Assets.ps1`, which renders the package tiles and `Assets/AppIcon.png` (the provider and command icon).
 - Never commit or ship Microsoft/PowerToys/CmdPal logo artwork; the MIT license covers code, not trademarks.
 - `AppListEntry="none"` in `Package.appxmanifest` keeps the COM host package out of the Start/CmdPal app list so it never ranks above the command in search; re-run `just register` after manifest changes.
-- Read upstream source via the farm's `upstreams/powertoys/` sparse checkout.
+- Read upstream source via the farm's `upstream/powertoys/` sparse checkout.
