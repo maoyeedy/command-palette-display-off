@@ -4,14 +4,20 @@ name: Release MSIX
 # maoyeedy/cmdpal-workflows repo (.github/workflows/release-msix.yml@main).
 # Public callers cannot call workflows in private repos, hence the dedicated
 # public repo. Per-product values are the inputs below; the job split
-# (validate / build-sign-release / store-publish) and all logic live in the
+# (validate / build-sign-release / store-publish) and the release logic live in the
 # shared workflow so one fix reaches every extension repo at once.
 
 on:
   push:
     tags:
       - "v[0-9]*"
-  # Dry run: builds, signs and verifies the bundle and uploads the artifact, but publishes nothing.
+  # Every other trigger is a dry run: builds, signs, verifies and uploads the artifact, but publishes nothing.
+  pull_request:
+    branches: [master]
+    paths:
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/release-msix.yml"
+      - ".github/scripts/CheckPins.ps1"
   workflow_dispatch:
 
 permissions:
@@ -22,8 +28,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The shared release workflow runs no tests, so the full gate runs here first.
+  check:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   release:
-    uses: maoyeedy/cmdpal-workflows/.github/workflows/release-msix.yml@10e99d79780b478f45cff757ae528b37ffb799ae # main at 2026-12-29
+    needs: check
+    # Pull requests from forks and Dependabot get no signing secrets.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    uses: maoyeedy/cmdpal-workflows/.github/workflows/release-msix.yml@677fec7b35aaaebbe793e890fb2c949581a5225a # main at 2027-01-01
     with:
       project-path: DisplayOffExtension\DisplayOffExtension.csproj
       package-dir: DisplayOffExtension\BundleArtifacts
