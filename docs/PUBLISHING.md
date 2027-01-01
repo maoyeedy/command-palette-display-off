@@ -41,9 +41,11 @@ reusable workflow in the public `maoyeedy/cmdpal-workflows` repo
 (`.github/workflows/release-msix.yml@main`; public callers cannot call
 workflows in private repos, hence the dedicated public repo; per-product
 values are caller inputs). It runs on
-`v*` tags and on manual dispatch (dry run): it validates versions, checks the
-PowerToys pins, builds the x64+arm64 bundle, signs it, verifies the signature,
-uploads the artifact and creates the GitHub Release. A `store-publish` job
+`v*` tags, and as a dry run on manual dispatch and on PRs that change
+`ci.yml` or `release-msix.yml` (not from forks or Dependabot): it runs the CI
+gate, validates versions, checks the PowerToys pins, builds the x64+arm64
+bundle, signs it, verifies the signature and uploads the artifact; only a tag
+push creates the GitHub Release. A `store-publish` job
 publishes to the Store via the msstore CLI, but only when the repo variable
 `STORE_PUBLISH` is `true`, on tags, behind the `microsoft-store` environment
 (put required reviewers on it to gate each submission). That job is for

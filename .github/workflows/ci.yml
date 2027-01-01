@@ -7,13 +7,17 @@ name: CI
 on:
   pull_request:
     branches: [master]
+  # release-msix.yml runs these checks before it builds a release.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # Supersede older runs of the same PR; the gate runs on pull requests only.
+  # github.workflow is the caller's name in a called run, so the release dry run
+  # of a PR does not cancel that PR's own gate.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Supersede older runs of the same PR; tag runs are never cancelled.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
